@@ -1,0 +1,33 @@
+<%@ page pageEncoding="UTF-8" %>
+<%
+  exam.Db.Row me = (exam.Db.Row) request.getAttribute("user");
+  String csrf = (String) session.getAttribute("csrf");
+  String flash = (String) session.getAttribute("flash");
+  session.removeAttribute("flash");
+%>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java Intelligent Project</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<% if (me != null) { %>
+<header class="bar">
+  <a class="brand" href="/home"><span class="logo">J</span>Java Intelligent Project</a>
+  <nav>
+    <% if (me.str("role").equals("STUDENT")) { %><a href="/home">My exams</a><a href="/student/practice">Practice</a><a href="/student/progress">My progress</a><% } %>
+    <% if (!me.str("role").equals("STUDENT")) { %><a href="/teacher">Exams</a><a href="/teacher/questions">Question bank</a><a href="/teacher/import">Import</a><% } %>
+    <% if (me.str("role").equals("ADMIN")) { %><a href="/admin">People and subjects</a><a href="/admin/log">Activity log</a><% } %>
+  </nav>
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf" value="<%= csrf %>">
+    <a class="who" href="/account" title="Change password"><%= h(me.str("name")) %></a>
+    <button class="link">Log out</button>
+  </form>
+</header>
+<% } %>
+<main>
+<% if (flash != null) { %><p class="notice" role="status"><%= h(flash) %></p><% } %>

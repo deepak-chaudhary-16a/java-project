@@ -10,12 +10,15 @@ import org.apache.tomcat.util.descriptor.web.ErrorPage;
 /** Entry point. Starts an embedded Tomcat, so no separate server install is needed. */
 public class App {
     public static void main(String[] args) throws Exception {
-        int port = Integer.parseInt(System.getProperty("port", "8080"));
+        int port = Integer.parseInt(
+            System.getenv().getOrDefault("PORT", "8080")
+        );
         Db.init(System.getProperty("db", "jdbc:h2:file:./data/exam"));
 
         Tomcat tomcat = new Tomcat();
         tomcat.setBaseDir(new File("work").getAbsolutePath());
         tomcat.setPort(port);
+        tomcat.getConnector().setProperty("address", "0.0.0.0");
         tomcat.getConnector();
 
         Context ctx = tomcat.addWebapp("", new File("web").getAbsolutePath());
